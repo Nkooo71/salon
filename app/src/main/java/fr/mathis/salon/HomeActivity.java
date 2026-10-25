@@ -934,9 +934,12 @@ public class HomeActivity extends Activity {
     private void nextWallpaper() {
         final int w = screenW, h = screenH;
         final int start = wallIndex + 1;
+        final boolean showing = wallBack.getDrawable() != null;
         images.execute(() -> {
             List<Wall> list = wallpaperList();
             if (list.isEmpty()) return;
+            // Une seule photo, déjà à l'écran : inutile de la décoder et de la flouter à nouveau.
+            if (showing && list.size() == 1) return;
             final int index = start % list.size();
             Wall wall = list.get(index);
             final Bitmap bmp = decodeCover(wall.file, w, h);
