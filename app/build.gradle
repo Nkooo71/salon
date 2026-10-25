@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'fr.mathis.salon'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'fr.mathis.salon'
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName '2.0'
+    }
+
+    signingConfigs {
+        salon {
+            // Clé propre au projet, rangée avec lui : chaque build est signé pareil,
+            // donc une nouvelle version s'installe par-dessus l'ancienne sans rien désinstaller.
+            storeFile rootProject.file('keystore/salon.p12')
+            storePassword 'salon-launcher'
+            keyAlias 'salon'
+            keyPassword 'salon-launcher'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.salon
+        }
+        debug {
+            signingConfig signingConfigs.salon
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
