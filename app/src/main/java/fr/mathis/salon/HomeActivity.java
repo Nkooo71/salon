@@ -376,7 +376,15 @@ public class HomeActivity extends Activity {
         homeLayer.addView(header, new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.TOP));
 
         // Le dock : verre dépoli et applis favorites, sur une seule rangée.
-        FrameLayout dock = new FrameLayout(this);
+        // Le verre prend la taille des tuiles, jamais l'inverse : sinon il réclame tout l'écran.
+        FrameLayout dock = new FrameLayout(this) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                super.onMeasure(widthSpec, heightSpec);
+                glass.measure(MeasureSpec.makeMeasureSpec(getMeasuredWidth(), MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
+            }
+        };
         noClip(dock);
         glass = new GlassView(this, VERRE);
         round(glass, dp(26));
@@ -1610,6 +1618,12 @@ public class HomeActivity extends Activity {
                 invalidate();
             });
             fade.start();
+        }
+
+        /** Aucune taille à lui : c'est le dock qui la lui impose (voir buildLayout). */
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            setMeasuredDimension(resolveSize(0, widthSpec), resolveSize(0, heightSpec));
         }
 
         @Override
